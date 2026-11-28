@@ -1,8 +1,8 @@
 {
   "profile_id": "S4HPuI4AAAAJ",
-  "last_attempt_at": "2026-11-28T13:19:58+00:00",
+  "last_attempt_at": "2026-11-28T22:31:48+00:00",
   "last_success_at": "2026-11-27T00:41:18+00:00",
   "status": "failure",
-  "error_code": "redirect",
-  "run_url": "https://github.com/supem/supem.github.io/actions/runs/46149062255"
+  "error_code": "http_403",
+  "run_url": "https://github.com/supem/supem.github.io/actions/runs/46197089573"
 }
