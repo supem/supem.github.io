@@ -1,9 +1,9 @@
 {
   "profile_id": "S4HPuI4AAAAJ",
   "provider": "serpapi",
-  "last_attempt_at": "2026-12-01T13:57:56+00:00",
-  "last_success_at": "2026-11-27T00:41:18+00:00",
-  "status": "failure",
-  "error_code": "validation_error",
-  "run_url": "https://github.com/supem/supem.github.io/actions/runs/46661991788"
+  "last_attempt_at": "2026-12-01T14:01:24+00:00",
+  "last_success_at": "2026-12-01T14:01:21+00:00",
+  "status": "success",
+  "error_code": null,
+  "run_url": "https://github.com/supem/supem.github.io/actions/runs/46662646689"
 }
