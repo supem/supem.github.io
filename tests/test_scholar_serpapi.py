@@ -133,6 +133,32 @@ class SerpApiTests(unittest.TestCase):
         result, _ = self.fetch()
         self.assertEqual(result["papers"][0]["citations"], 0)
 
+    def test_real_paper_with_missing_or_null_publication(self):
+        article = {
+            "citation_id": PROFILE_ID + ":dhFuZR0502QC",
+            "title": "Medical Department Classification Based on Patient Describing Symptoms",
+            "authors": "C Mao, Q Zhu, R Chen, W Su",
+            "year": "2022", "cited_by": {"value": 2},
+        }
+        self.data["articles"] = [article]
+        for has_publication in (False, True):
+            with self.subTest(null_publication=has_publication):
+                if has_publication:
+                    article["publication"] = None
+                result, _ = self.fetch()
+                paper = result["papers"][0]
+                self.assertEqual(paper["id"], article["citation_id"])
+                self.assertEqual(paper["title"], article["title"])
+                self.assertEqual(paper["authors"], article["authors"])
+                self.assertEqual(paper["year"], 2022)
+                self.assertEqual(paper["venue"], "")
+
+    def test_optional_publication_rejects_non_string_values(self):
+        for value in (False, 0, 2022, [], {}):
+            with self.subTest(value=value):
+                self.data["articles"][0]["publication"] = value
+                self.invalid(self.data)
+
     def test_only_matching_terminal_year_removed(self):
         for venue in ("Journal, 2024", "Journal 2025", "Journal, 2025, supplement"):
             with self.subTest(venue=venue):

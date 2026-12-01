@@ -153,7 +153,8 @@ def _normalize(data, profile_id):
             _invalid()
         ids.add(paper_id)
         year = _year(article.get("year"))
-        venue = _text(article.get("publication"))
+        publication = article.get("publication")
+        venue = "" if publication is None else _text(publication)
         if year is not None:
             venue = re.sub(r",\s*" + str(year) + r"$", "", venue).rstrip()
         cited = article.get("cited_by")
