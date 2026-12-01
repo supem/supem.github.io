@@ -9,7 +9,9 @@ on:
     paths:
       - '.github/workflows/scholar.yml'
       - 'scripts/sync_scholar.py'
+      - 'scripts/scholar_serpapi.py'
       - 'tests/test_sync_scholar.py'
+      - 'tests/test_scholar_serpapi.py'
 
 permissions:
   contents: write
@@ -32,12 +34,14 @@ jobs:
       - run: python -m pip install 'beautifulsoup4>=4.12,<5' 'protego>=0.3,<1'
       - name: Test sync failure handling
         run: python -m unittest discover -s tests -v
-      - name: Fetch the current Scholar profile
+      - name: Fetch the current Scholar profile via SerpApi
         id: scholar
-        continue-on-error: true
-        run: python scripts/sync_scholar.py --update-page index.html
+        env:
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+        run: python scripts/sync_scholar.py --provider serpapi --update-page index.html
       - name: Publish the snapshot and sync status
-        if: ${{ !cancelled() && (steps.scholar.outcome == 'success' || steps.scholar.outcome == 'failure') }}
+        id: publish
+        if: ${{ always() && !cancelled() && (steps.scholar.outcome == 'success' || steps.scholar.outcome == 'failure') }}
         run: |
           git add -- data/scholar.json data/scholar-status.json index.html
           if git diff --cached --quiet; then exit 0; fi
@@ -46,8 +50,31 @@ jobs:
           git commit -m 'Refresh Google Scholar data and sync status'
           git pull --rebase origin main
           git push origin HEAD:main
-      - name: Report an unsuccessful sync
-        if: ${{ !cancelled() && steps.scholar.outcome == 'failure' }}
+      - name: Summarize collection and publication separately
+        if: ${{ always() }}
+        env:
+          FETCH_OUTCOME: ${{ steps.scholar.outcome }}
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
         run: |
-          echo '::error::Google Scholar sync failed. See the fetch and publish steps for details; the last verified data is retained.'
-          exit 1
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          path = Path('data/scholar-status.json')
+          health = json.loads(path.read_text()) if path.exists() else {}
+          lines = [
+              '## Google Scholar sync',
+              '',
+              '- Data provider: SerpApi',
+              '- Fetch: ' + (os.environ.get('FETCH_OUTCOME') or 'not started'),
+              '- Repository push: ' + (os.environ.get('PUBLISH_OUTCOME') or 'not started'),
+              '- Last verified data: ' + str(health.get('last_success_at') or 'unknown'),
+          ]
+          if os.environ.get('FETCH_OUTCOME') == 'failure':
+              lines.append('- Fetch error: ' + str(health.get('error_code') or 'see step log'))
+          if health.get('error_code') == 'missing_api_key':
+              lines.append('Add the SERPAPI_API_KEY repository secret, then rerun this job.')
+          lines += ['', 'A successful push is separate from the Pages deployment result.']
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as report:
+              report.write('\n'.join(lines) + '\n')
+          PY

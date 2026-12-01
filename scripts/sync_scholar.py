@@ -17,6 +17,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from bs4 import BeautifulSoup
 from protego import Protego
 
+from scholar_serpapi import fetch_profile as fetch_serpapi_profile
+
 
 PROFILE_ID = "S4HPuI4AAAAJ"
 ORIGIN = "https://scholar.google.com.hk"
@@ -215,9 +217,11 @@ def main():
                         help="also update the static page's citation count and timestamp")
     parser.add_argument("--allow-large-removal", action="store_true",
                         help="accept a manually verified large change in article IDs")
+    parser.add_argument("--provider", choices=("scholar", "serpapi"), default="serpapi",
+                        help="use SerpApi for scheduled sync; direct Scholar access is opt-in locally")
     args = parser.parse_args()
     health_path = args.status_output or args.output.with_name(args.output.stem + "-status.json")
-    health = {"profile_id": PROFILE_ID, "last_attempt_at": utc_now(),
+    health = {"profile_id": PROFILE_ID, "provider": args.provider, "last_attempt_at": utc_now(),
               "last_success_at": None, "status": "failure", "error_code": None}
     run_id = os.environ.get("GITHUB_RUN_ID", "")
     if run_id.isdigit():
@@ -229,10 +233,23 @@ def main():
             old_source = args.output.read_text(encoding="utf-8")
             old = json.loads(old_source)
             health["last_success_at"] = old.get("updated_at")
-        fresh = parse_profile(fetch_profile())
+        if args.provider == "serpapi":
+            api_key = os.environ.get("SERPAPI_API_KEY", "").strip()
+            if not api_key:
+                raise SyncError("Add the SERPAPI_API_KEY repository secret before running the API sync",
+                                "missing_api_key")
+            fresh = fetch_serpapi_profile(api_key, PROFILE_ID)
+        else:
+            fresh = parse_profile(fetch_profile())
         if old is not None:
             reconcile(fresh, old, args.allow_large_removal)
-        fresh["updated_at"] = utc_now()
+        fresh.setdefault("updated_at", utc_now())
+        if (old is not None and old.get("updated_at")
+                and datetime.fromisoformat(fresh["updated_at"])
+                < datetime.fromisoformat(old["updated_at"])):
+            raise SyncError("The provider returned a snapshot older than the published data",
+                            "stale_snapshot")
+        fresh["source"] = args.provider
         page = render_page(args.update_page.read_text(encoding="utf-8"), fresh) if args.update_page else None
         write_snapshot(args.output, fresh)
         try:

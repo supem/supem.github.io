@@ -5,6 +5,7 @@ from email.message import Message
 from http.client import IncompleteRead
 from io import BytesIO, StringIO
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -82,7 +83,7 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(opener.return_value.open.call_count, 3)
         self.assertEqual(sleep.call_count, 2)
 
-    def run_sync(self, directory, error=None, page_source=None):
+    def run_sync(self, directory, error=None, page_source=None, provider="scholar", api_key=""):
         output = Path(directory) / "scholar.json"
         output.write_text(json.dumps(self.old), encoding="utf-8")
         original = output.read_bytes()
@@ -90,9 +91,11 @@ class SyncTests(unittest.TestCase):
         template = ('<head><meta name="scholar-snapshot" content="2026-11-04T02:28:16+00:00"></head>'
                     '<body><span id="citation-total">121</span> citations</body>')
         page.write_text(page_source or template, encoding="utf-8")
-        args = ["sync_scholar.py", "--output", str(output), "--update-page", str(page)]
+        args = ["sync_scholar.py", "--output", str(output), "--update-page", str(page),
+                "--provider", provider]
         with patch.object(sys, "argv", args), patch.object(sys, "stderr", StringIO()), \
                 patch.object(sys, "stdout", StringIO()), \
+                patch.dict(os.environ, {"SERPAPI_API_KEY": api_key}), \
                 patch.object(sync, "fetch_profile", return_value="html", side_effect=error), \
                 patch.object(sync, "parse_profile", return_value=deepcopy(self.fresh)):
             result = sync.main()
@@ -148,6 +151,44 @@ class SyncTests(unittest.TestCase):
             self.assertEqual(health["status"], "failure")
             self.assertEqual(health["error_code"], "storage_error")
             self.assertEqual(health["last_success_at"], self.old["updated_at"])
+
+    def test_serpapi_requires_a_key_without_falling_back_to_direct_scraping(self):
+        with TemporaryDirectory() as directory, patch.object(sync, "fetch_serpapi_profile") as api:
+            result, output, page, health, original = self.run_sync(directory, provider="serpapi")
+        api.assert_not_called()
+        self.assertEqual(result, 1)
+        self.assertEqual(health["provider"], "serpapi")
+        self.assertEqual(health["error_code"], "missing_api_key")
+        self.assertEqual(health["last_success_at"], self.old["updated_at"])
+
+    def test_serpapi_preserves_provider_data_time_and_updates_page(self):
+        fresh = deepcopy(self.fresh)
+        fresh["updated_at"] = "2026-11-30T12:00:00+00:00"
+        with TemporaryDirectory() as directory, \
+                patch.object(sync, "fetch_serpapi_profile", return_value=fresh) as api:
+            result, output, page, health, _ = self.run_sync(
+                directory, provider="serpapi", api_key="unit-test-key")
+            data = json.loads(output.read_text(encoding="utf-8"))
+            html = page.read_text(encoding="utf-8")
+        api.assert_called_once_with("unit-test-key", sync.PROFILE_ID)
+        self.assertEqual(result, 0)
+        self.assertEqual(data["updated_at"], fresh["updated_at"])
+        self.assertEqual(data["source"], "serpapi")
+        self.assertIn('>123</span>', html)
+        self.assertNotIn("unit-test-key", json.dumps(data) + json.dumps(health) + html)
+        self.assertEqual(health["status"], "success")
+
+    def test_stale_api_snapshot_cannot_replace_newer_verified_data(self):
+        fresh = deepcopy(self.fresh)
+        fresh["updated_at"] = "2026-11-01T12:00:00+00:00"
+        with TemporaryDirectory() as directory, \
+                patch.object(sync, "fetch_serpapi_profile", return_value=fresh):
+            result, output, page, health, original = self.run_sync(
+                directory, provider="serpapi", api_key="unit-test-key")
+            self.assertEqual(output.read_bytes(), original)
+            self.assertIn('>121</span>', page.read_text(encoding="utf-8"))
+        self.assertEqual(result, 1)
+        self.assertEqual(health["error_code"], "stale_snapshot")
 
 
 if __name__ == "__main__":
