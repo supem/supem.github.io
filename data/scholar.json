@@ -1,7 +1,7 @@
 {
   "profile_id": "S4HPuI4AAAAJ",
   "metrics": {
-    "citations": 130,
+    "citations": 131,
     "h_index": 6,
     "i10_index": 6
   },
@@ -39,7 +39,7 @@
       "authors": "H Xia, C Meng, R Chen, C Mao, C Li, Y Xu",
       "venue": "Scientific Reports 15 (1), 29334",
       "year": 2025,
-      "citations": 2,
+      "citations": 3,
       "url": "https://scholar.google.com.hk/citations?view_op=view_citation&user=S4HPuI4AAAAJ&citation_for_view=S4HPuI4AAAAJ%3APVjk1bu6vJQC"
     },
     {
@@ -133,6 +133,6 @@
       "url": "https://scholar.google.com.hk/citations?view_op=view_citation&user=S4HPuI4AAAAJ&citation_for_view=S4HPuI4AAAAJ%3AbFI3QPDXJZMC"
     }
   ],
-  "updated_at": "2026-12-19T01:26:06+00:00",
+  "updated_at": "2026-12-19T10:11:38+00:00",
   "source": "serpapi"
 }
