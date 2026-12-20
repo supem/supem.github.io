@@ -1,7 +1,7 @@
 {
   "profile_id": "S4HPuI4AAAAJ",
   "metrics": {
-    "citations": 131,
+    "citations": 132,
     "h_index": 6,
     "i10_index": 6
   },
@@ -84,7 +84,7 @@
       "authors": "J Li, Y Yang, C Mao, PCI Pang, Q Zhu, D Xu, Y Wang",
       "venue": "Journal of Medical Internet Research 27, e66344",
       "year": 2025,
-      "citations": 26,
+      "citations": 27,
       "url": "https://scholar.google.com.hk/citations?view_op=view_citation&user=S4HPuI4AAAAJ&citation_for_view=S4HPuI4AAAAJ%3AVaXvl8Fpj5cC"
     },
     {
@@ -133,6 +133,6 @@
       "url": "https://scholar.google.com.hk/citations?view_op=view_citation&user=S4HPuI4AAAAJ&citation_for_view=S4HPuI4AAAAJ%3AbFI3QPDXJZMC"
     }
   ],
-  "updated_at": "2026-12-20T15:43:48+00:00",
+  "updated_at": "2026-12-20T20:12:04+00:00",
   "source": "serpapi"
 }
