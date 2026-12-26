@@ -1,7 +1,7 @@
 {
   "profile_id": "S4HPuI4AAAAJ",
   "metrics": {
-    "citations": 133,
+    "citations": 134,
     "h_index": 6,
     "i10_index": 6
   },
@@ -57,7 +57,7 @@
       "authors": "J Guo, CF Chong, PH Abreu, C Mao, J Li, CT Lam, BK Ng",
       "venue": "Engineering Applications of Artificial Intelligence 150, 110541",
       "year": 2025,
-      "citations": 18,
+      "citations": 19,
       "url": "https://scholar.google.com.hk/citations?view_op=view_citation&user=S4HPuI4AAAAJ&citation_for_view=S4HPuI4AAAAJ%3Ak8Z6L05lTy4C"
     },
     {
@@ -133,6 +133,6 @@
       "url": "https://scholar.google.com.hk/citations?view_op=view_citation&user=S4HPuI4AAAAJ&citation_for_view=S4HPuI4AAAAJ%3AbFI3QPDXJZMC"
     }
   ],
-  "updated_at": "2026-12-25T21:23:32+00:00",
+  "updated_at": "2026-12-26T02:27:08+00:00",
   "source": "serpapi"
 }
