@@ -1,7 +1,7 @@
 {
   "profile_id": "S4HPuI4AAAAJ",
   "metrics": {
-    "citations": 135,
+    "citations": 137,
     "h_index": 6,
     "i10_index": 6
   },
@@ -66,7 +66,7 @@
       "authors": "C Mao, J Li, PCI Pang, Q Zhu, R Chen",
       "venue": "Journal of Medical Internet Research 27, e66365",
       "year": 2025,
-      "citations": 12,
+      "citations": 13,
       "url": "https://scholar.google.com.hk/citations?view_op=view_citation&user=S4HPuI4AAAAJ&citation_for_view=S4HPuI4AAAAJ%3AoNZyr7d5Mn4C"
     },
     {
@@ -102,7 +102,7 @@
       "authors": "C Mao, Q Zhu, R Chen, W Su",
       "venue": "BMC Medical Informatics and Decision Making 23 (1), 1-9",
       "year": 2023,
-      "citations": 31,
+      "citations": 32,
       "url": "https://scholar.google.com.hk/citations?view_op=view_citation&user=S4HPuI4AAAAJ&citation_for_view=S4HPuI4AAAAJ%3AqjMakFHDy7sC"
     },
     {
@@ -133,6 +133,6 @@
       "url": "https://scholar.google.com.hk/citations?view_op=view_citation&user=S4HPuI4AAAAJ&citation_for_view=S4HPuI4AAAAJ%3AbFI3QPDXJZMC"
     }
   ],
-  "updated_at": "2027-01-01T02:55:36+00:00",
+  "updated_at": "2027-01-01T12:59:00+00:00",
   "source": "serpapi"
 }
